@@ -1,0 +1,36 @@
+# QA app on Fly.io that runs a public image (import-fly-dashboard.md, section A).
+# Deploy: fly deploy -c fly-image.toml --ha=false
+app = "qa-fly-web"
+primary_region = "fra"
+
+[build]
+  image = "nginxinc/nginx-unprivileged:1.27"
+
+[env]
+  QA_MODE = "fly"
+
+[processes]
+  app = "nginx -g 'daemon off;'"
+  worker = "sh -c 'while true; do sleep 3600; done'"
+
+[deploy]
+  release_command = "echo qa-release"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+  processes = ["app"]
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
+  processes = ["app"]
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+  processes = ["worker"]

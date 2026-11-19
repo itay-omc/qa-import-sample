@@ -1,0 +1,19 @@
+# QA app on Fly.io that Fly builds from this folder's Dockerfile, so it runs
+# an image in Fly's own registry (import-fly-dashboard.md, section C).
+# Deploy: fly deploy -c fly-built.toml --ha=false
+app = "qa-fly-built"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
